@@ -1,0 +1,193 @@
+paths:
+
+  /api/car-parks:
+    get:
+      tags: [CarParks]
+      summary: List car parks (paginated)
+      operationId: listCarParks
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, format: int32, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, format: int32, default: 20 }
+      responses:
+        "200":
+          description: Car parks page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CarParkPage' }
+
+    post:
+      tags: [CarParks]
+      summary: Create a car park
+      operationId: createCarPark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCarParkRequest' }
+      responses:
+        "201":
+          description: Car park created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CarParkResponse' }
+        "400": { description: Validation error }
+
+  /api/car-parks/{id}:
+    get:
+      tags: [CarParks]
+      summary: Get a car park by ID
+      operationId: getCarPark
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Car park found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CarParkResponse' }
+        "404": { description: Car park not found }
+
+    put:
+      tags: [CarParks]
+      summary: Update a car park
+      operationId: updateCarPark
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCarParkRequest' }
+      responses:
+        "200":
+          description: Car park updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CarParkResponse' }
+        "404": { description: Car park not found }
+
+    delete:
+      tags: [CarParks]
+      summary: Delete a car park
+      operationId: deleteCarPark
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Car park deleted }
+        "404": { description: Car park not found }
+
+  /api/car-parks/{id}/usage:
+    get:
+      tags: [CarParks]
+      summary: Get car park occupancy counts for a month
+      operationId: getCarParkUsage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: year
+          in: query
+          required: true
+          schema: { type: integer, format: int32 }
+        - name: month
+          in: query
+          required: true
+          schema: { type: integer, format: int32 }
+      responses:
+        "200":
+          description: Map of date string to car count
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+                  format: int32
+        "404": { description: Car park not found }
+
+components:
+  schemas:
+
+    CarParkResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        location:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+
+    CreateCarParkRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        location:
+          type: string
+          maxLength: 50
+        phone:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          maxLength: 50
+
+    UpdateCarParkRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        location:
+          type: string
+          maxLength: 50
+        phone:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          maxLength: 50
+
+    CarParkPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/CarParkResponse' }
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        number:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32

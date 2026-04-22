@@ -1,0 +1,189 @@
+openapi: "3.0.3"
+info:
+  title: Airport Parking API
+  description: REST API for parking management staff
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
+tags:
+  - name: Auth
+    description: Authentication and token management
+  - name: Reservations
+    description: Parking reservation management
+  - name: Customers
+    description: Customer management
+  - name: CarParks
+    description: Car park management
+  - name: Products
+    description: Product catalog management
+  - name: Orders
+    description: Order and payment management
+  - name: BillingInformation
+    description: Billing address management
+  - name: Admin
+    description: Admin-only management operations
+
+paths:
+  # -- Auth --------------------------------------------------
+  /api/auth/login:
+    $ref: './auth-api.yaml#/paths/~1api~1auth~1login'
+  /api/auth/refresh:
+    $ref: './auth-api.yaml#/paths/~1api~1auth~1refresh'
+  /api/auth/logout:
+    $ref: './auth-api.yaml#/paths/~1api~1auth~1logout'
+  /api/auth/me:
+    $ref: './auth-api.yaml#/paths/~1api~1auth~1me'
+
+  # -- Reservations ------------------------------------------
+  /api/reservations/calendar:
+    $ref: './reservation-api.yaml#/paths/~1api~1reservations~1calendar'
+  /api/reservations:
+    $ref: './reservation-api.yaml#/paths/~1api~1reservations'
+  /api/reservations/{id}:
+    $ref: './reservation-api.yaml#/paths/~1api~1reservations~1{id}'
+
+  # -- Customers ---------------------------------------------
+  /api/customers:
+    $ref: './customer-api.yaml#/paths/~1api~1customers'
+  /api/customers/{id}:
+    $ref: './customer-api.yaml#/paths/~1api~1customers~1{id}'
+
+  # -- Car Parks ---------------------------------------------
+  /api/car-parks:
+    $ref: './car-park-api.yaml#/paths/~1api~1car-parks'
+  /api/car-parks/{id}:
+    $ref: './car-park-api.yaml#/paths/~1api~1car-parks~1{id}'
+  /api/car-parks/{id}/usage:
+    $ref: './car-park-api.yaml#/paths/~1api~1car-parks~1{id}~1usage'
+
+  # -- Products ----------------------------------------------
+  /api/products:
+    $ref: './product-api.yaml#/paths/~1api~1products'
+  /api/products/{id}:
+    $ref: './product-api.yaml#/paths/~1api~1products~1{id}'
+
+  # -- Orders ------------------------------------------------
+  /api/reservations/{reservationId}/order:
+    $ref: './order-api.yaml#/paths/~1api~1reservations~1{reservationId}~1order'
+  /api/reservations/{reservationId}/order/payments:
+    $ref: './order-api.yaml#/paths/~1api~1reservations~1{reservationId}~1order~1payments'
+  /api/reservations/{reservationId}/order/payments/{paymentId}:
+    $ref: './order-api.yaml#/paths/~1api~1reservations~1{reservationId}~1order~1payments~1{paymentId}'
+  /api/reservations/{reservationId}/order/send-receipt:
+    $ref: './order-api.yaml#/paths/~1api~1reservations~1{reservationId}~1order~1send-receipt'
+
+  # -- Billing Information -----------------------------------
+  /api/customers/{customerId}/billing-information:
+    $ref: './billing-information-api.yaml#/paths/~1api~1customers~1{customerId}~1billing-information'
+  /api/customers/{customerId}/billing-information/{id}:
+    $ref: './billing-information-api.yaml#/paths/~1api~1customers~1{customerId}~1billing-information~1{id}'
+
+  # -- Admin -------------------------------------------------
+  /api/admin/invites:
+    $ref: './admin-api.yaml#/paths/~1api~1admin~1invites'
+  /api/admin/invites/{token}:
+    $ref: './admin-api.yaml#/paths/~1api~1admin~1invites~1{token}'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Auth schemas
+    LoginRequest:
+      $ref: './auth-api.yaml#/components/schemas/LoginRequest'
+    AuthResponse:
+      $ref: './auth-api.yaml#/components/schemas/AuthResponse'
+    RefreshTokenRequest:
+      $ref: './auth-api.yaml#/components/schemas/RefreshTokenRequest'
+    UserInfo:
+      $ref: './auth-api.yaml#/components/schemas/UserInfo'
+    UpdateProfileRequest:
+      $ref: './auth-api.yaml#/components/schemas/UpdateProfileRequest'
+
+    # Reservation schemas
+    ReservationCalendarResponse:
+      $ref: './reservation-api.yaml#/components/schemas/ReservationCalendarResponse'
+    CreateReservationRequest:
+      $ref: './reservation-api.yaml#/components/schemas/CreateReservationRequest'
+    UpdateReservationRequest:
+      $ref: './reservation-api.yaml#/components/schemas/UpdateReservationRequest'
+    ReservationResponse:
+      $ref: './reservation-api.yaml#/components/schemas/ReservationResponse'
+    ReservationPage:
+      $ref: './reservation-api.yaml#/components/schemas/ReservationPage'
+
+    # Customer schemas
+    CustomerResponse:
+      $ref: './customer-api.yaml#/components/schemas/CustomerResponse'
+    CreateCustomerRequest:
+      $ref: './customer-api.yaml#/components/schemas/CreateCustomerRequest'
+    UpdateCustomerRequest:
+      $ref: './customer-api.yaml#/components/schemas/UpdateCustomerRequest'
+    CustomerPage:
+      $ref: './customer-api.yaml#/components/schemas/CustomerPage'
+
+    # Car Park schemas
+    CarParkResponse:
+      $ref: './car-park-api.yaml#/components/schemas/CarParkResponse'
+    CreateCarParkRequest:
+      $ref: './car-park-api.yaml#/components/schemas/CreateCarParkRequest'
+    UpdateCarParkRequest:
+      $ref: './car-park-api.yaml#/components/schemas/UpdateCarParkRequest'
+    CarParkPage:
+      $ref: './car-park-api.yaml#/components/schemas/CarParkPage'
+
+    # Product schemas
+    ProductResponse:
+      $ref: './product-api.yaml#/components/schemas/ProductResponse'
+    CreateProductRequest:
+      $ref: './product-api.yaml#/components/schemas/CreateProductRequest'
+    UpdateProductRequest:
+      $ref: './product-api.yaml#/components/schemas/UpdateProductRequest'
+    ProductPage:
+      $ref: './product-api.yaml#/components/schemas/ProductPage'
+    UnitPriceTierDto:
+      $ref: './product-api.yaml#/components/schemas/UnitPriceTierDto'
+    UnitPriceTierInput:
+      $ref: './product-api.yaml#/components/schemas/UnitPriceTierInput'
+
+    # Order schemas
+    OrderResponse:
+      $ref: './order-api.yaml#/components/schemas/OrderResponse'
+    OrderLineDto:
+      $ref: './order-api.yaml#/components/schemas/OrderLineDto'
+    PaymentHistoryDto:
+      $ref: './order-api.yaml#/components/schemas/PaymentHistoryDto'
+    UpsertOrderRequest:
+      $ref: './order-api.yaml#/components/schemas/UpsertOrderRequest'
+    OrderLineInput:
+      $ref: './order-api.yaml#/components/schemas/OrderLineInput'
+    AddPaymentRequest:
+      $ref: './order-api.yaml#/components/schemas/AddPaymentRequest'
+    SendReceiptEmailResponse:
+      $ref: './order-api.yaml#/components/schemas/SendReceiptEmailResponse'
+
+    # Billing Information schemas
+    BillingInformationResponse:
+      $ref: './billing-information-api.yaml#/components/schemas/BillingInformationResponse'
+    CreateBillingInformationRequest:
+      $ref: './billing-information-api.yaml#/components/schemas/CreateBillingInformationRequest'
+    UpdateBillingInformationRequest:
+      $ref: './billing-information-api.yaml#/components/schemas/UpdateBillingInformationRequest'
+
+    # Admin schemas
+    InviteRequest:
+      $ref: './admin-api.yaml#/components/schemas/InviteRequest'
+    InviteResponse:
+      $ref: './admin-api.yaml#/components/schemas/InviteResponse'
+    MessageResponse:
+      $ref: './admin-api.yaml#/components/schemas/MessageResponse'
+
+security:
+  - bearerAuth: []

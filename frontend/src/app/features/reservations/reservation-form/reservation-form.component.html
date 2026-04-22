@@ -1,0 +1,108 @@
+<h2 mat-dialog-title>{{ isEdit ? ('reservations.editTitle' | transloco) : ('reservations.newTitle' | transloco) }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-fields" id="reservationForm" (ngSubmit)="submit()">
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.customer' | transloco }}</mat-label>
+      <mat-select formControlName="customerId">
+        @for (c of customers; track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.customerId.hasError('required')) {
+        <mat-error>{{ 'reservations.customerRequired' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'nav.carParks' | transloco }}</mat-label>
+      <mat-select formControlName="carParkId">
+        @for (cp of carParks; track cp.id) {
+          <mat-option [value]="cp.id">{{ cp.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.carParkId.hasError('required')) {
+        <mat-error>{{ 'reservations.carParkRequired' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.reservationNumber' | transloco }}</mat-label>
+      <input matInput formControlName="reservationNumber" />
+      @if (form.controls.reservationNumber.hasError('required')) {
+        <mat-error>{{ 'common.required' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.bookedFrom' | transloco }}</mat-label>
+      <input matInput [matDatepicker]="pickerFrom" formControlName="bookedFrom" [placeholder]="'common.dateFormat' | transloco" />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerFrom" />
+      <mat-datepicker #pickerFrom />
+      <mat-hint>{{ 'common.dateFormat' | transloco }}</mat-hint>
+      @if (form.controls.bookedFrom.hasError('required')) {
+        <mat-error>{{ 'common.required' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.bookedTo' | transloco }}</mat-label>
+      <input matInput [matDatepicker]="pickerTo" formControlName="bookedTo" [placeholder]="'common.dateFormat' | transloco" />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerTo" />
+      <mat-datepicker #pickerTo />
+      <mat-hint>{{ 'common.dateFormat' | transloco }}</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.plate_label' | transloco }}</mat-label>
+      <input matInput formControlName="vehicleRegistrationPlate" />
+      @if (form.controls.vehicleRegistrationPlate.hasError('required')) {
+        <mat-error>{{ 'common.required' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.manufacturer' | transloco }}</mat-label>
+      <input matInput formControlName="vehicleManufacturer" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.model' | transloco }}</mat-label>
+      <input matInput formControlName="vehicleModel" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.flightIata' | transloco }}</mat-label>
+      <input matInput formControlName="flightIataIcao" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.flightDetails' | transloco }}</mat-label>
+      <textarea matInput formControlName="flightDetails" rows="2"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.noOfPersons' | transloco }}</mat-label>
+      <input matInput type="number" min="1" formControlName="noOfPersons" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.keyHanger' | transloco }}</mat-label>
+      <input matInput formControlName="keyHangerNumber" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'reservations.remark' | transloco }}</mat-label>
+      <textarea matInput formControlName="remark" rows="3"></textarea>
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+  <button mat-raised-button color="primary" type="submit" form="reservationForm" [disabled]="form.invalid">
+    {{ isEdit ? ('common.save' | transloco) : ('common.create' | transloco) }}
+  </button>
+</mat-dialog-actions>

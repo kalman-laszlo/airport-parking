@@ -1,0 +1,179 @@
+<h2 mat-dialog-title>{{ 'orders.title' | transloco: { number: reservation.reservationNumber } }}</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="spinner-center"><mat-spinner diameter="40" /></div>
+  } @else {
+
+    <!-- Order section -->
+    <form [formGroup]="form" id="orderForm" (ngSubmit)="saveOrder()">
+      <p class="section-label">{{ 'orders.orderDetails' | transloco }}</p>
+
+      @if (isEdit && createdAt) {
+        <div class="order-fields">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'orders.createdAt' | transloco }}</mat-label>
+            <input matInput [value]="createdAt | date:'medium'" disabled />
+          </mat-form-field>
+        </div>
+      }
+
+      <div class="order-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'orders.invoiceNo' | transloco }}</mat-label>
+          <input matInput formControlName="invoiceNo" />
+        </mat-form-field>
+
+        @if (billingAddresses.length > 0) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'orders.billingAddress' | transloco }}</mat-label>
+            <mat-select formControlName="billingInformationId">
+              <mat-option [value]="null">—</mat-option>
+              @for (bi of billingAddresses; track bi.id) {
+                <mat-option [value]="bi.id">{{ bi.billingInfoName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      </div>
+
+      <mat-checkbox formControlName="invoiceEmailSent" class="invoice-email-checkbox">
+        {{ 'orders.invoiceEmailSent' | transloco }}
+      </mat-checkbox>
+
+      @if (isEdit && customerEmail) {
+        <span [matTooltip]="isSendEmailDisabled && !sending() ? ('orders.sendEmailHint' | transloco) : ('orders.emailTo' | transloco: { email: customerEmail })">
+          <button mat-stroked-button type="button" (click)="sendEmail()" [disabled]="isSendEmailDisabled">
+            <mat-icon>email</mat-icon>
+            {{ sending() ? ('orders.emailSending' | transloco) : ('orders.sendEmail' | transloco) }}
+          </button>
+        </span>
+      }
+
+      <p class="section-label">{{ 'orders.items' | transloco }}</p>
+
+      <div formArrayName="details">
+        @for (detail of details.controls; track $index; let i = $index) {
+          <div [formGroupName]="i" class="detail-row">
+            <mat-form-field appearance="outline" class="detail-select">
+              <mat-label>{{ 'orders.productTier' | transloco }}</mat-label>
+              <mat-select formControlName="unitPriceId">
+                @for (up of getOptionsForDetail(i); track up.id) {
+                  <mat-option [value]="up.id">{{ up.label }}</mat-option>
+                }
+              </mat-select>
+              @if (detail.get('unitPriceId')?.hasError('required') && detail.get('unitPriceId')?.touched) {
+                <mat-error>{{ 'common.required' | transloco }}</mat-error>
+              }
+            </mat-form-field>
+            <button mat-icon-button color="warn" type="button" (click)="removeDetail(i)" [disabled]="details.length === 1">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+
+      <button mat-stroked-button type="button" (click)="addDetail()">
+        <mat-icon>add</mat-icon> {{ 'orders.addItem' | transloco }}
+      </button>
+
+      <p class="order-total">{{ 'orders.total' | transloco: { total: (computedTotal | number:'1.0-0') } }}</p>
+    </form>
+
+    <mat-divider />
+
+    <!-- Payments section -->
+    <p class="section-label">{{ 'orders.payments' | transloco }}</p>
+
+    @if (isEdit) {
+      @if (payments.length > 0) {
+        <mat-table [dataSource]="payments" class="payments-table">
+          <ng-container matColumnDef="paymentDate">
+            <mat-header-cell *matHeaderCellDef>{{ 'orders.date' | transloco }}</mat-header-cell>
+            <mat-cell *matCellDef="let p">{{ p.paymentDate | date:'shortDate' }}</mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="amount">
+            <mat-header-cell *matHeaderCellDef>{{ 'orders.amount' | transloco }}</mat-header-cell>
+            <mat-cell *matCellDef="let p">{{ p.amount | number:'1.0-0' }} HUF</mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="method">
+            <mat-header-cell *matHeaderCellDef>{{ 'orders.method' | transloco }}</mat-header-cell>
+            <mat-cell *matCellDef="let p">{{ 'enums.paymentMethod.' + p.method | transloco }}</mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="stage">
+            <mat-header-cell *matHeaderCellDef>{{ 'orders.stage' | transloco }}</mat-header-cell>
+            <mat-cell *matCellDef="let p">{{ 'enums.timeOfPayment.' + p.stage | transloco }}</mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="comment">
+            <mat-header-cell *matHeaderCellDef>{{ 'orders.comment' | transloco }}</mat-header-cell>
+            <mat-cell *matCellDef="let p">{{ p.comment }}</mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <mat-header-cell *matHeaderCellDef></mat-header-cell>
+            <mat-cell *matCellDef="let p">
+              <button mat-icon-button color="warn" (click)="deletePayment(p.id!)" [title]="'orders.deletePayment' | transloco">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-cell>
+          </ng-container>
+          <mat-header-row *matHeaderRowDef="paymentColumns" />
+          <mat-row *matRowDef="let row; columns: paymentColumns;" />
+        </mat-table>
+      } @else {
+        <p class="no-payments">{{ 'orders.noPayments' | transloco }}</p>
+      }
+
+      <p class="section-label" style="margin-top: 1rem">{{ 'orders.addPayment' | transloco }}</p>
+      <form [formGroup]="paymentForm" class="payment-form-grid" id="paymentForm" (ngSubmit)="addPayment()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'orders.date' | transloco }}</mat-label>
+          <input matInput [matDatepicker]="paymentPicker" formControlName="paymentDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="paymentPicker" />
+          <mat-datepicker #paymentPicker />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'orders.amount' | transloco }}</mat-label>
+          <input matInput type="number" min="0" formControlName="amount" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'orders.method' | transloco }}</mat-label>
+          <mat-select formControlName="method">
+            @for (m of methods; track m) {
+              <mat-option [value]="m">{{ 'enums.paymentMethod.' + m | transloco }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'orders.stage' | transloco }}</mat-label>
+          <mat-select formControlName="stage">
+            @for (s of stages; track s) {
+              <mat-option [value]="s">{{ 'enums.timeOfPayment.' + s | transloco }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="comment-field">
+          <mat-label>{{ 'orders.comment' | transloco }}</mat-label>
+          <input matInput formControlName="comment" />
+        </mat-form-field>
+
+        <button mat-raised-button color="accent" type="submit" class="payment-submit" [disabled]="paymentForm.invalid">
+          <mat-icon>add</mat-icon> {{ 'common.create' | transloco }}
+        </button>
+      </form>
+    } @else {
+      <p class="no-payments">{{ 'orders.saveFirst' | transloco }}</p>
+    }
+
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+  <button mat-raised-button color="primary" type="submit" form="orderForm" [disabled]="form.invalid || saving()">
+    {{ saving() ? ('orders.saving' | transloco) : (isEdit ? ('orders.saveOrder' | transloco) : ('orders.createOrder' | transloco)) }}
+  </button>
+</mat-dialog-actions>

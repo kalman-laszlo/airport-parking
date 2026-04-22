@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ isEdit ? ('billingInfo.editTitle' | transloco) : ('billingInfo.newTitle' | transloco) }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-fields" id="billingInfoForm" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.billingInfoName' | transloco }}</mat-label>
+      <input matInput formControlName="billingInfoName" />
+      @if (form.controls.billingInfoName.hasError('required')) {
+        <mat-error>{{ 'billingInfo.nameRequired' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.name' | transloco }}</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.taxNumber' | transloco }}</mat-label>
+      <input matInput formControlName="taxNumber" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.street' | transloco }}</mat-label>
+      <input matInput formControlName="street" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.houseNo' | transloco }}</mat-label>
+      <input matInput formControlName="houseNo" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.city' | transloco }}</mat-label>
+      <input matInput formControlName="city" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.county' | transloco }}</mat-label>
+      <input matInput formControlName="county" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.postalCode' | transloco }}</mat-label>
+      <input matInput formControlName="postalCode" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'billingInfo.country' | transloco }}</mat-label>
+      <input matInput formControlName="country" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+  <button mat-raised-button color="primary" type="submit" form="billingInfoForm" [disabled]="form.invalid">
+    {{ isEdit ? ('common.save' | transloco) : ('common.create' | transloco) }}
+  </button>
+</mat-dialog-actions>

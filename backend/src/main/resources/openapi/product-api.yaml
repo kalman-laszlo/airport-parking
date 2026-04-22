@@ -1,0 +1,224 @@
+paths:
+
+  /api/products:
+    get:
+      tags: [Products]
+      summary: List products (paginated)
+      operationId: listProducts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, format: int32, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, format: int32, default: 20 }
+      responses:
+        "200":
+          description: Products page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductPage' }
+
+    post:
+      tags: [Products]
+      summary: Create a product
+      operationId: createProduct
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProductRequest' }
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        "400": { description: Validation error }
+
+  /api/products/{id}:
+    get:
+      tags: [Products]
+      summary: Get a product by ID
+      operationId: getProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Product found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        "404": { description: Product not found }
+
+    put:
+      tags: [Products]
+      summary: Update a product
+      operationId: updateProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProductRequest' }
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        "404": { description: Product not found }
+
+    delete:
+      tags: [Products]
+      summary: Delete a product
+      operationId: deleteProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Product deleted }
+        "404": { description: Product not found }
+
+components:
+  schemas:
+
+    UnitPriceTierDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        amount:
+          type: number
+        price:
+          type: number
+
+    UnitPriceTierInput:
+      type: object
+      required: [amount, price]
+      properties:
+        amount:
+          type: number
+          minimum: 0.01
+        price:
+          type: number
+          minimum: 0
+
+    ProductResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        unit:
+          type: string
+          nullable: true
+          enum: [DAY, PIECE]
+        availableFrom:
+          type: string
+          format: date-time
+        availableTo:
+          type: string
+          format: date-time
+          nullable: true
+        unitPrices:
+          type: array
+          items: { $ref: '#/components/schemas/UnitPriceTierDto' }
+        lastUpdated:
+          type: string
+          format: date-time
+
+    CreateProductRequest:
+      type: object
+      required: [name, availableFrom, unitPrices]
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+          maxLength: 500
+        unit:
+          type: string
+          nullable: true
+          enum: [DAY, PIECE]
+        availableFrom:
+          type: string
+          format: date-time
+        availableTo:
+          type: string
+          format: date-time
+          nullable: true
+        unitPrices:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/UnitPriceTierInput' }
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+          maxLength: 500
+        unit:
+          type: string
+          nullable: true
+          enum: [DAY, PIECE]
+        availableFrom:
+          type: string
+          format: date-time
+        availableTo:
+          type: string
+          format: date-time
+          nullable: true
+        unitPrices:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/UnitPriceTierInput' }
+
+    ProductPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ProductResponse' }
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        number:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32

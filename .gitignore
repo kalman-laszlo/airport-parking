@@ -1,0 +1,25 @@
+# Maven
+backend/target/
+backend/.mvn/
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+
+# Env files with secrets
+.env
+.env.local
+.env.*.local
+
+# Docker volumes
+postgres-data/
+
+# Logs
+*.log

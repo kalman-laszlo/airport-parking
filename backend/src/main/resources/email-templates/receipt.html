@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="#{receipt.header.subtitle}">Receipt</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
+
+  <!-- Header -->
+  <div style="background-color: #1565C0; color: white; padding: 20px; border-radius: 8px 8px 0 0;">
+    <h1 style="margin: 0; font-size: 24px;">Airport Parking</h1>
+    <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.9;" th:text="#{receipt.header.subtitle}"></p>
+  </div>
+
+  <!-- Reservation info -->
+  <div style="background-color: #f5f5f5; padding: 16px; border-left: 4px solid #1565C0;">
+    <p style="margin: 0 0 8px;">
+      <strong th:text="#{receipt.reservation.number}"></strong>:
+      <span th:text="${reservation.reservationNumber}"></span>
+    </p>
+    <p style="margin: 0 0 8px;">
+      <strong th:text="#{receipt.reservation.customer}"></strong>:
+      <span th:text="${customer.name}"></span>
+    </p>
+    <p style="margin: 0 0 8px;">
+      <strong th:text="#{receipt.reservation.period}"></strong>:
+      <span th:text="${reservation.bookedFrom != null ? #temporals.format(reservation.bookedFrom, dateFormat) : '—'}"></span>
+      –
+      <span th:text="${reservation.bookedTo != null ? #temporals.format(reservation.bookedTo, dateFormat) : '—'}"></span>
+    </p>
+    <p th:if="${reservation.carPark != null}" style="margin: 0;">
+      <strong th:text="#{receipt.reservation.carPark}"></strong>:
+      <span th:text="${reservation.carPark.name}"></span>
+    </p>
+  </div>
+
+  <!-- Billing address -->
+  <div th:if="${billingInfo != null}" style="margin-top: 16px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 4px;">
+    <h2 style="color: #1565C0; margin: 0 0 12px; font-size: 16px;" th:text="#{receipt.billing.title}"></h2>
+    <p th:if="${billingInfo.name != null}" style="margin: 0 0 4px;" th:text="${billingInfo.name}"></p>
+    <p th:if="${billingInfo.taxNumber != null}" style="margin: 0 0 4px;">
+      <span th:text="#{receipt.billing.taxNo}"></span>: <span th:text="${billingInfo.taxNumber}"></span>
+    </p>
+    <p th:if="${billingInfo.street != null or billingInfo.houseNo != null}" style="margin: 0 0 4px;">
+      <span th:text="${billingInfo.street}"></span>
+      <span th:if="${billingInfo.houseNo != null}" th:text="${' ' + billingInfo.houseNo}"></span>
+    </p>
+    <p th:if="${billingInfo.postalCode != null or billingInfo.city != null}" style="margin: 0 0 4px;">
+      <span th:if="${billingInfo.postalCode != null}" th:text="${billingInfo.postalCode}"></span>
+      <span th:text="${billingInfo.city}"></span>
+    </p>
+    <p th:if="${billingInfo.county != null}" style="margin: 0 0 4px;" th:text="${billingInfo.county}"></p>
+    <p th:if="${billingInfo.country != null}" style="margin: 0;" th:text="${billingInfo.country}"></p>
+  </div>
+
+  <!-- Items table -->
+  <h2 style="color: #1565C0; border-bottom: 2px solid #1565C0; padding-bottom: 8px;" th:text="#{receipt.items.title}"></h2>
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="background-color: #1565C0; color: white;">
+        <th style="padding: 10px; text-align: left;"  th:text="#{receipt.items.product}"></th>
+        <th style="padding: 10px; text-align: center;" th:text="#{receipt.items.quantity}"></th>
+        <th style="padding: 10px; text-align: right;"  th:text="#{receipt.items.price}"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="line, iterStat : ${order.details}"
+          th:style="${iterStat.odd} ? 'background-color: #f9f9f9;' : 'background-color: white;'">
+        <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;" th:text="${line.unitPrice.product.name}"></td>
+        <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e0e0e0;">
+          <span th:text="${line.unitPrice.amount}"></span>
+          <span th:text="' ' + ${#messages.msg('receipt.items.unit.' + line.unitPrice.product.unit.name())}"></span>
+        </td>
+        <td style="padding: 10px; text-align: right; border-bottom: 1px solid #e0e0e0;"
+            th:text="${#numbers.formatDecimal(line.unitPrice.price, 0, 'DEFAULT', 0, 'DEFAULT')}"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Total -->
+  <div style="text-align: right; margin-top: 12px; padding: 12px; background-color: #e3f2fd; border-radius: 4px;">
+    <strong style="font-size: 18px;" th:text="#{receipt.total(${#numbers.formatDecimal(order.totalPrice, 0, 'DEFAULT', 0, 'DEFAULT')})}"></strong>
+  </div>
+
+  <!-- Payments -->
+  <th:block th:if="${not #lists.isEmpty(order.payments)}">
+    <h2 style="color: #1565C0; border-bottom: 2px solid #1565C0; padding-bottom: 8px;" th:text="#{receipt.payments.title}"></h2>
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background-color: #1565C0; color: white;">
+          <th style="padding: 10px; text-align: left;"  th:text="#{receipt.payments.date}"></th>
+          <th style="padding: 10px; text-align: left;"  th:text="#{receipt.payments.method}"></th>
+          <th style="padding: 10px; text-align: right;" th:text="#{receipt.payments.amount}"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="payment, iterStat : ${order.payments}"
+            th:style="${iterStat.odd} ? 'background-color: #f9f9f9;' : 'background-color: white;'">
+          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"
+              th:text="${payment.paymentDate != null ? #temporals.format(payment.paymentDate, dateFormat) : '—'}"></td>
+          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;"
+              th:text="${#messages.msg('receipt.method.' + payment.method.name())}"></td>
+          <td style="padding: 10px; text-align: right; border-bottom: 1px solid #e0e0e0;"
+              th:text="${#numbers.formatDecimal(payment.amount, 0, 'DEFAULT', 0, 'DEFAULT')}"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div th:if="${remaining.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+         style="text-align: right; margin-top: 8px; color: #c62828;">
+      <strong th:text="#{receipt.balance.remaining(${#numbers.formatDecimal(remaining, 0, 'DEFAULT', 0, 'DEFAULT')})}"></strong>
+    </div>
+    <div th:if="${remaining.compareTo(T(java.math.BigDecimal).ZERO) <= 0}"
+         style="text-align: right; margin-top: 8px; color: #2e7d32;">
+      <strong th:text="#{receipt.balance.paid}"></strong>
+    </div>
+  </th:block>
+
+  <!-- Footer -->
+  <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #e0e0e0; font-size: 12px; color: #757575; text-align: center;">
+    <p th:text="#{receipt.footer}"></p>
+  </div>
+
+</body>
+</html>

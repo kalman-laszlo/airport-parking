@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>{{ carPark.name }} — {{ 'carParks.usageTitle' | transloco }}</h2>
+
+<mat-dialog-content>
+  <div class="dialog-toolbar">
+    <div class="month-nav">
+      <button mat-icon-button (click)="prevMonth()"><mat-icon>chevron_left</mat-icon></button>
+      <span class="month-label">{{ monthLabel() }}</span>
+      <button mat-icon-button (click)="nextMonth()"><mat-icon>chevron_right</mat-icon></button>
+      @if (!isCurrentMonth()) {
+        <button mat-stroked-button (click)="goToCurrentMonth()" class="today-btn">{{ 'carParks.thisMonth' | transloco }}</button>
+      }
+    </div>
+
+    <mat-button-toggle-group [value]="viewMode()" (change)="onViewModeChange($event.value)" class="view-toggle">
+      <mat-button-toggle value="chart"><mat-icon>show_chart</mat-icon> {{ 'carParks.trend' | transloco }}</mat-button-toggle>
+      <mat-button-toggle value="bar"><mat-icon>bar_chart</mat-icon> {{ 'carParks.bar' | transloco }}</mat-button-toggle>
+      <mat-button-toggle value="heatmap"><mat-icon>grid_on</mat-icon> {{ 'carParks.heatmap' | transloco }}</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-center"><mat-spinner diameter="40" /></div>
+  } @else {
+
+    @if (viewMode() === 'chart' || viewMode() === 'bar') {
+      <div class="chart-container">
+        <canvas #chartCanvas></canvas>
+      </div>
+    }
+
+    @if (viewMode() === 'heatmap') {
+      <div class="day-labels">
+        <span>{{ 'carParks.days.mon' | transloco }}</span>
+        <span>{{ 'carParks.days.tue' | transloco }}</span>
+        <span>{{ 'carParks.days.wed' | transloco }}</span>
+        <span>{{ 'carParks.days.thu' | transloco }}</span>
+        <span>{{ 'carParks.days.fri' | transloco }}</span>
+        <span>{{ 'carParks.days.sat' | transloco }}</span>
+        <span>{{ 'carParks.days.sun' | transloco }}</span>
+      </div>
+      <div class="calendar-grid">
+        @for (day of calendarDays(); track day.date || $index) {
+          <div class="day-cell" [class.blank]="day.isBlank"
+               [style.background-color]="day.isBlank ? 'transparent' : heatColor(usageData()[day.date] || 0)">
+            @if (!day.isBlank) {
+              <span class="day-number">{{ day.dayNumber }}</span>
+              @if (usageData()[day.date]) {
+                <span class="day-count">{{ usageData()[day.date] }}</span>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <div class="legend">
+        <span>0</span>
+        <div class="legend-bar">
+          @for (step of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track step) {
+            <div class="legend-cell" [style.background-color]="heatColor(step / 10 * maxCars())"></div>
+          }
+        </div>
+        <span>{{ maxCars() }}</span>
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ 'carParks.close' | transloco }}</button>
+</mat-dialog-actions>

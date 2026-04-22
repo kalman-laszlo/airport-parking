@@ -1,0 +1,214 @@
+paths:
+
+  /api/customers/{customerId}/billing-information:
+    get:
+      tags: [BillingInformation]
+      summary: List billing addresses for a customer
+      operationId: listBillingInformation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: List of billing addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/BillingInformationResponse' }
+        "404": { description: Customer not found }
+
+    post:
+      tags: [BillingInformation]
+      summary: Create a billing address for a customer
+      operationId: createBillingInformation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBillingInformationRequest' }
+      responses:
+        "201":
+          description: Billing address created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingInformationResponse' }
+        "404": { description: Customer not found }
+
+  /api/customers/{customerId}/billing-information/{id}:
+    put:
+      tags: [BillingInformation]
+      summary: Update a billing address
+      operationId: updateBillingInformation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateBillingInformationRequest' }
+      responses:
+        "200":
+          description: Billing address updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingInformationResponse' }
+        "404": { description: Billing address or customer not found }
+
+    delete:
+      tags: [BillingInformation]
+      summary: Delete a billing address
+      operationId: deleteBillingInformation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Billing address deleted }
+        "404": { description: Billing address or customer not found }
+
+components:
+  schemas:
+
+    BillingInformationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        billingInfoName:
+          type: string
+        name:
+          type: string
+          nullable: true
+        taxNumber:
+          type: string
+          nullable: true
+        street:
+          type: string
+          nullable: true
+        houseNo:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        county:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        lastUpdated:
+          type: string
+          format: date-time
+
+    CreateBillingInformationRequest:
+      type: object
+      required: [billingInfoName]
+      properties:
+        billingInfoName:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 50
+          nullable: true
+        taxNumber:
+          type: string
+          maxLength: 50
+          nullable: true
+        street:
+          type: string
+          maxLength: 100
+          nullable: true
+        houseNo:
+          type: string
+          maxLength: 20
+          nullable: true
+        city:
+          type: string
+          maxLength: 50
+          nullable: true
+        county:
+          type: string
+          maxLength: 50
+          nullable: true
+        postalCode:
+          type: string
+          maxLength: 20
+          nullable: true
+        country:
+          type: string
+          maxLength: 50
+          nullable: true
+
+    UpdateBillingInformationRequest:
+      type: object
+      required: [billingInfoName]
+      properties:
+        billingInfoName:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 50
+          nullable: true
+        taxNumber:
+          type: string
+          maxLength: 50
+          nullable: true
+        street:
+          type: string
+          maxLength: 100
+          nullable: true
+        houseNo:
+          type: string
+          maxLength: 20
+          nullable: true
+        city:
+          type: string
+          maxLength: 50
+          nullable: true
+        county:
+          type: string
+          maxLength: 50
+          nullable: true
+        postalCode:
+          type: string
+          maxLength: 20
+          nullable: true
+        country:
+          type: string
+          maxLength: 50
+          nullable: true

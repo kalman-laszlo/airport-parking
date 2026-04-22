@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>{{ isEdit ? ('customers.editTitle' | transloco) : ('customers.newTitle' | transloco) }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-fields" id="customerForm" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'common.name' | transloco }}</mat-label>
+      <input matInput formControlName="name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>{{ 'customers.nameRequired' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'common.email' | transloco }}</mat-label>
+      <input matInput formControlName="email" type="email" />
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>{{ 'common.required' | transloco }}</mat-error>
+      }
+      @if (form.controls.email.hasError('email')) {
+        <mat-error>{{ 'common.invalidEmail' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'common.phone' | transloco }}</mat-label>
+      <input matInput formControlName="phone" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'customers.language' | transloco }}</mat-label>
+      <mat-select formControlName="language">
+        <mat-option value="hu">{{ 'customers.languageHu' | transloco }}</mat-option>
+        <mat-option value="en">{{ 'customers.languageEn' | transloco }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+  <button mat-raised-button color="primary" type="submit" form="customerForm" [disabled]="form.invalid">
+    {{ isEdit ? ('common.save' | transloco) : ('common.create' | transloco) }}
+  </button>
+</mat-dialog-actions>

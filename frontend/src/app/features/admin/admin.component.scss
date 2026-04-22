@@ -1,0 +1,42 @@
+.screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.section-heading {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 1.5rem 0 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.create-form {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.days-field {
+  max-width: 160px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.empty-state {
+  color: rgba(0, 0, 0, 0.6);
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
+.msg-error {
+  color: #e53935;
+}
+
+.msg-success {
+  color: #2e7d32;
+}

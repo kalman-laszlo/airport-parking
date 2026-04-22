@@ -1,0 +1,291 @@
+paths:
+
+  /api/reservations/calendar:
+    get:
+      tags: [Reservations]
+      summary: Get reservation counts per day for a given month
+      operationId: getReservationCalendar
+      parameters:
+        - name: year
+          in: query
+          required: true
+          schema: { type: integer, format: int32 }
+        - name: month
+          in: query
+          required: true
+          schema: { type: integer, format: int32 }
+      responses:
+        "200":
+          description: Calendar data with daily counts and total reservations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationCalendarResponse'
+
+  /api/reservations:
+    get:
+      tags: [Reservations]
+      summary: List reservations (paginated)
+      operationId: listReservations
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, format: int32, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, format: int32, default: 20 }
+        - name: bookedToDate
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          description: Filter reservations by bookedTo date (yyyy-MM-dd)
+        - name: bookedToNull
+          in: query
+          required: false
+          schema: { type: boolean }
+          description: If true, return only reservations with no bookedTo (open)
+        - name: unsettled
+          in: query
+          required: false
+          schema: { type: boolean }
+          description: If true, return only reservations with outstanding balance (totalPrice > Σ payments)
+        - name: noOrder
+          in: query
+          required: false
+          schema: { type: boolean }
+          description: If true, return only reservations with no purchase order
+      responses:
+        "200":
+          description: Reservations page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReservationPage' }
+
+    post:
+      tags: [Reservations]
+      summary: Create a reservation
+      operationId: createReservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReservationRequest' }
+      responses:
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReservationResponse' }
+        "400": { description: Validation error }
+        "404": { description: Customer or car park not found }
+
+  /api/reservations/{id}:
+    get:
+      tags: [Reservations]
+      summary: Get a reservation by ID
+      operationId: getReservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Reservation found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReservationResponse' }
+        "404": { description: Reservation not found }
+
+    put:
+      tags: [Reservations]
+      summary: Update a reservation
+      operationId: updateReservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateReservationRequest' }
+      responses:
+        "200":
+          description: Reservation updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReservationResponse' }
+        "404": { description: Reservation not found }
+
+    delete:
+      tags: [Reservations]
+      summary: Delete a reservation
+      operationId: deleteReservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Reservation deleted }
+        "404": { description: Reservation not found }
+
+components:
+  schemas:
+
+    CreateReservationRequest:
+      type: object
+      required: [customerId, carParkId, bookedFrom, vehicleRegistrationPlate, reservationNumber]
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        carParkId:
+          type: string
+          format: uuid
+        bookedFrom:
+          type: string
+          format: date-time
+        bookedTo:
+          type: string
+          format: date-time
+        reservationNumber:
+          type: string
+          maxLength: 50
+        vehicleRegistrationPlate:
+          type: string
+          maxLength: 50
+        vehicleManufacturer:
+          type: string
+          maxLength: 50
+        vehicleModel:
+          type: string
+          maxLength: 50
+        flightIataIcao:
+          type: string
+          maxLength: 50
+        flightDetails:
+          type: string
+          maxLength: 500
+        noOfPersons:
+          type: integer
+          format: int32
+        keyHangerNumber:
+          type: string
+          maxLength: 50
+        remark:
+          type: string
+          maxLength: 500
+
+    UpdateReservationRequest:
+      type: object
+      properties:
+        bookedFrom:
+          type: string
+          format: date-time
+        bookedTo:
+          type: string
+          format: date-time
+          nullable: true
+        vehicleRegistrationPlate:
+          type: string
+          maxLength: 50
+        vehicleManufacturer:
+          type: string
+          maxLength: 50
+        vehicleModel:
+          type: string
+          maxLength: 50
+        flightIataIcao:
+          type: string
+          maxLength: 50
+        flightDetails:
+          type: string
+          maxLength: 500
+        noOfPersons:
+          type: integer
+          format: int32
+        keyHangerNumber:
+          type: string
+          maxLength: 50
+        remark:
+          type: string
+          maxLength: 500
+
+    ReservationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        customerName:
+          type: string
+        carParkId:
+          type: string
+          format: uuid
+        carParkName:
+          type: string
+        bookedFrom:
+          type: string
+          format: date-time
+        bookedTo:
+          type: string
+          format: date-time
+        reservationNumber:
+          type: string
+        vehicleRegistrationPlate:
+          type: string
+        vehicleManufacturer:
+          type: string
+        vehicleModel:
+          type: string
+        flightIataIcao:
+          type: string
+        flightDetails:
+          type: string
+        noOfPersons:
+          type: integer
+          format: int32
+        keyHangerNumber:
+          type: string
+        remark:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+
+    ReservationCalendarResponse:
+      type: object
+      properties:
+        dailyCounts:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        totalReservations:
+          type: integer
+          format: int32
+
+    ReservationPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ReservationResponse' }
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        number:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32

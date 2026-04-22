@@ -1,0 +1,173 @@
+<div class="screen-header">
+  <h2>{{ 'reservations.title' | transloco }}</h2>
+  <button mat-raised-button color="primary" (click)="openCreateDialog()">
+    <mat-icon>add</mat-icon> {{ 'reservations.new' | transloco }}
+  </button>
+</div>
+
+<mat-button-toggle-group [value]="viewMode()" (change)="onViewModeChange($event.value)" class="view-toggle">
+  <mat-button-toggle value="calendar">
+    <mat-icon>calendar_month</mat-icon> {{ 'reservations.calendar' | transloco }}
+    @if (monthReservationCount() > 0) {
+      <span class="toggle-badge primary">{{ monthReservationCount() }}</span>
+    }
+  </mat-button-toggle>
+  <mat-button-toggle value="open">
+    <mat-icon>hourglass_empty</mat-icon> {{ 'reservations.open' | transloco }}
+    @if (openCount() > 0) {
+      <span class="toggle-badge warn">{{ openCount() }}</span>
+    }
+  </mat-button-toggle>
+  <mat-button-toggle value="noOrder">
+    <mat-icon>pending_actions</mat-icon> {{ 'reservations.noOrder' | transloco }}
+    @if (noOrderCount() > 0) {
+      <span class="toggle-badge warn">{{ noOrderCount() }}</span>
+    }
+  </mat-button-toggle>
+  <mat-button-toggle value="unsettled">
+    <mat-icon>payments</mat-icon> {{ 'reservations.unsettled' | transloco }}
+    @if (unsettledCount() > 0) {
+      <span class="toggle-badge warn">{{ unsettledCount() }}</span>
+    }
+  </mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (viewMode() === 'calendar') {
+  <div class="calendar-nav">
+    <button mat-icon-button (click)="prevMonth()"><mat-icon>chevron_left</mat-icon></button>
+    <span class="month-label">{{ monthLabel() }}</span>
+    <button mat-icon-button (click)="nextMonth()"><mat-icon>chevron_right</mat-icon></button>
+    @if (!isCurrentMonth()) {
+      <button mat-stroked-button (click)="goToCurrentMonth()" class="today-btn">{{ 'reservations.thisMonth' | transloco }}</button>
+    }
+  </div>
+
+  <div class="day-labels">
+    <span>{{ 'carParks.days.mon' | transloco }}</span>
+    <span>{{ 'carParks.days.tue' | transloco }}</span>
+    <span>{{ 'carParks.days.wed' | transloco }}</span>
+    <span>{{ 'carParks.days.thu' | transloco }}</span>
+    <span>{{ 'carParks.days.fri' | transloco }}</span>
+    <span>{{ 'carParks.days.sat' | transloco }}</span>
+    <span>{{ 'carParks.days.sun' | transloco }}</span>
+  </div>
+
+  <div class="calendar-grid">
+    @for (day of calendarDays(); track day.date || $index) {
+      <div
+        class="day-cell"
+        [class.blank]="day.isBlank"
+        [class.selected]="day.date === selectedDate()"
+        [style.background-color]="day.date !== selectedDate() ? heatColor(day.date) : null"
+        (click)="!day.isBlank && selectDay(day.date)">
+        @if (!day.isBlank) {
+          <span class="day-number">{{ day.dayNumber }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (maxDayCount() > 0) {
+    <div class="legend">
+      <span>0</span>
+      <div class="legend-bar">
+        @for (step of legendSteps(); track step) {
+          <div class="legend-cell" [style.background-color]="legendColor(step)"></div>
+        }
+      </div>
+      <span>{{ maxDayCount() }}</span>
+    </div>
+  }
+
+  @if (selectedDate()) {
+    <h3 class="selected-date-label">{{ selectedDateFormatted() }}</h3>
+    @if (loading()) {
+      <div class="spinner-center"><mat-spinner diameter="40" /></div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="reservationTable" />
+    }
+  }
+}
+
+@if (viewMode() === 'open') {
+  @if (loading()) {
+    <div class="spinner-center"><mat-spinner diameter="40" /></div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="reservationTable" />
+  }
+}
+
+@if (viewMode() === 'noOrder') {
+  @if (loading()) {
+    <div class="spinner-center"><mat-spinner diameter="40" /></div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="reservationTable" />
+  }
+}
+
+@if (viewMode() === 'unsettled') {
+  @if (loading()) {
+    <div class="spinner-center"><mat-spinner diameter="40" /></div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="reservationTable" />
+  }
+}
+
+<ng-template #reservationTable>
+  <mat-table [dataSource]="reservations()" class="reservation-table">
+    <ng-container matColumnDef="reservationNumber">
+      <mat-header-cell *matHeaderCellDef>{{ 'reservations.number' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.reservationNumber }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="customerName">
+      <mat-header-cell *matHeaderCellDef>{{ 'reservations.customer' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.customerName }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="vehicleRegistrationPlate">
+      <mat-header-cell *matHeaderCellDef>{{ 'reservations.plate' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.vehicleRegistrationPlate }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="bookedFrom">
+      <mat-header-cell *matHeaderCellDef>{{ 'reservations.from' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.bookedFrom | date:'shortDate' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="carPark">
+      <mat-header-cell *matHeaderCellDef>{{ 'reservations.columns.carPark' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.carParkName || '—' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="bookedTo">
+      <mat-header-cell *matHeaderCellDef>{{ 'reservations.to' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.bookedTo ? (row.bookedTo | date:'shortDate') : '—' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef></mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <button mat-icon-button (click)="openOrderDialog(row)" [matTooltip]="'common.order' | transloco">
+          <mat-icon>receipt_long</mat-icon>
+        </button>
+        <button mat-icon-button (click)="openEditDialog(row)" [matTooltip]="'common.edit' | transloco">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteReservation(row)" [matTooltip]="'common.delete' | transloco">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columns" />
+    <mat-row *matRowDef="let row; columns: columns;" />
+  </mat-table>
+
+  <mat-paginator
+    [length]="totalElements()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="onPage($event)" />
+</ng-template>

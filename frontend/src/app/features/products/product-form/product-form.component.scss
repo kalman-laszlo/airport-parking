@@ -1,0 +1,25 @@
+.date-row {
+  display: flex;
+  gap: 1rem;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.section-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0.75rem 0 0.5rem;
+}
+
+.tier-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tier-field {
+  flex: 1;
+}

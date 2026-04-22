@@ -1,0 +1,90 @@
+paths:
+
+  /api/admin/invites:
+    get:
+      tags: [Admin]
+      summary: List all invites
+      operationId: listInvites
+      responses:
+        "200":
+          description: List of invites
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/InviteResponse' }
+
+    post:
+      tags: [Admin]
+      summary: Create an invite link for OAuth2 registration
+      operationId: createInvite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteRequest' }
+      responses:
+        "200":
+          description: Invite created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InviteResponse' }
+        "400": { description: Validation error }
+
+  /api/admin/invites/{token}:
+    delete:
+      tags: [Admin]
+      summary: Revoke an invite by token
+      operationId: revokeInvite
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Invite revoked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageResponse' }
+        "404": { description: Invite not found }
+
+components:
+  schemas:
+
+    InviteRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          example: staff@airportparking
+        expiresInDays:
+          type: integer
+          format: int32
+          default: 7
+          example: 7
+
+    InviteResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        email:
+          type: string
+          format: email
+        expiresAt:
+          type: string
+          format: date-time
+        usedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Invite revoked.

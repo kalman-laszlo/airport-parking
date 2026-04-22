@@ -1,0 +1,73 @@
+<div class="screen-header">
+  <h2>{{ 'admin.title' | transloco }}</h2>
+</div>
+
+@if (errorMessage()) {
+  <p class="msg-error">{{ errorMessage() }}</p>
+}
+@if (successMessage()) {
+  <p class="msg-success">{{ successMessage() }}</p>
+}
+
+<h3 class="section-heading">{{ 'admin.createInvite' | transloco }}</h3>
+<form [formGroup]="form" (ngSubmit)="createInvite()" class="create-form">
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'common.email' | transloco }}</mat-label>
+    <input matInput type="email" formControlName="email" placeholder="user@example.com" />
+    <mat-error>{{ 'common.invalidEmail' | transloco }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="days-field">
+    <mat-label>{{ 'admin.expiresIn' | transloco }}</mat-label>
+    <input matInput type="number" formControlName="expiresInDays" min="1" max="90" />
+    <mat-error>{{ 'admin.expiresInRange' | transloco }}</mat-error>
+  </mat-form-field>
+
+  <button mat-raised-button color="primary" type="submit" [disabled]="loading()">
+    @if (loading()) { {{ 'admin.creating' | transloco }} } @else { {{ 'admin.createInvite' | transloco }} }
+  </button>
+</form>
+
+<h3 class="section-heading">{{ 'admin.allInvites' | transloco }}</h3>
+@if (invites().length === 0) {
+  <p class="empty-state">{{ 'admin.noInvites' | transloco }}</p>
+} @else {
+  <table mat-table [dataSource]="invites()" class="full-width">
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef>{{ 'common.email' | transloco }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>{{ 'admin.status' | transloco }}</th>
+      <td mat-cell *matCellDef="let row">
+        <mat-chip [highlighted]="isPending(row)">{{ inviteStatus(row) }}</mat-chip>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="expiresAt">
+      <th mat-header-cell *matHeaderCellDef>{{ 'admin.expiresAt' | transloco }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.expiresAt | date:'mediumDate' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="usedAt">
+      <th mat-header-cell *matHeaderCellDef>{{ 'admin.usedAt' | transloco }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.usedAt ? (row.usedAt | date:'mediumDate') : '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let row">
+        @if (isPending(row)) {
+          <button mat-icon-button color="warn" (click)="revokeInvite(row.token!)"
+                  [matTooltip]="'admin.revoke' | transloco">
+            <mat-icon>block</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+  </table>
+}

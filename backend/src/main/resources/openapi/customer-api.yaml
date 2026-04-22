@@ -1,0 +1,167 @@
+paths:
+
+  /api/customers:
+    get:
+      tags: [Customers]
+      summary: List customers (paginated)
+      operationId: listCustomers
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, format: int32, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, format: int32, default: 20 }
+      responses:
+        "200":
+          description: Customers page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerPage' }
+
+    post:
+      tags: [Customers]
+      summary: Create a customer
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCustomerRequest' }
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerResponse' }
+        "400": { description: Validation error }
+
+  /api/customers/{id}:
+    get:
+      tags: [Customers]
+      summary: Get a customer by ID
+      operationId: getCustomer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Customer found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerResponse' }
+        "404": { description: Customer not found }
+
+    put:
+      tags: [Customers]
+      summary: Update a customer
+      operationId: updateCustomer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCustomerRequest' }
+      responses:
+        "200":
+          description: Customer updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerResponse' }
+        "404": { description: Customer not found }
+
+    delete:
+      tags: [Customers]
+      summary: Delete a customer
+      operationId: deleteCustomer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Customer deleted }
+        "404": { description: Customer not found }
+
+components:
+  schemas:
+
+    CustomerResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        language:
+          type: string
+          nullable: true
+          maxLength: 5
+        lastUpdated:
+          type: string
+          format: date-time
+
+    CreateCustomerRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          maxLength: 50
+        phone:
+          type: string
+          maxLength: 50
+        language:
+          type: string
+          nullable: true
+          maxLength: 5
+
+    UpdateCustomerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          maxLength: 50
+        phone:
+          type: string
+          maxLength: 50
+        language:
+          type: string
+          nullable: true
+          maxLength: 5
+
+    CustomerPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/CustomerResponse' }
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        number:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32

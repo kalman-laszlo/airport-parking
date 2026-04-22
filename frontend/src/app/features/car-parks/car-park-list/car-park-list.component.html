@@ -1,0 +1,59 @@
+<div class="list-header">
+  <h2>{{ 'carParks.title' | transloco }}</h2>
+  <button mat-raised-button color="primary" (click)="openCreateDialog()">
+    <mat-icon>add</mat-icon> {{ 'carParks.new' | transloco }}
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="spinner-center">
+    <mat-spinner diameter="40" />
+  </div>
+} @else {
+  <mat-table [dataSource]="carParks()">
+    <ng-container matColumnDef="name">
+      <mat-header-cell *matHeaderCellDef>{{ 'common.name' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.name }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="location">
+      <mat-header-cell *matHeaderCellDef>{{ 'carParks.location' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.location }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="phone">
+      <mat-header-cell *matHeaderCellDef>{{ 'common.phone' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.phone }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <mat-header-cell *matHeaderCellDef>{{ 'common.email' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.email }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef></mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <button mat-icon-button (click)="openUsageDialog(row)" [matTooltip]="'common.usage' | transloco">
+          <mat-icon>bar_chart</mat-icon>
+        </button>
+        <button mat-icon-button (click)="openEditDialog(row)" [matTooltip]="'common.edit' | transloco">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteCarPark(row)" [matTooltip]="'common.delete' | transloco">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columns" />
+    <mat-row *matRowDef="let row; columns: columns;" />
+  </mat-table>
+
+  <mat-paginator
+    [length]="totalElements()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="onPage($event)" />
+}

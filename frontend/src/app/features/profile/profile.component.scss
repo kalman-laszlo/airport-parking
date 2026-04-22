@@ -1,0 +1,34 @@
+.screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.profile-info { margin-bottom: 1rem; }
+
+.info-row {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  &:last-child { border-bottom: none; }
+}
+
+.info-label {
+  font-weight: 500;
+  min-width: 150px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.language-section {
+  padding: 0;
+}
+
+.language-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0.75rem 0 0.5rem;
+}

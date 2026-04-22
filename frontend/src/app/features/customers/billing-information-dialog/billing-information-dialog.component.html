@@ -1,0 +1,65 @@
+<h2 mat-dialog-title>{{ customer.name }} — {{ 'billingInfo.title' | transloco }}</h2>
+
+<mat-dialog-content>
+  <div class="dialog-toolbar">
+    <button mat-raised-button color="primary" (click)="openCreateForm()">
+      <mat-icon>add</mat-icon> {{ 'billingInfo.new' | transloco }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-center">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else {
+    @if (billingInfoList().length === 0) {
+      <p class="empty-state">{{ 'billingInfo.noRecords' | transloco }}</p>
+    } @else {
+      <mat-table [dataSource]="billingInfoList()">
+        <ng-container matColumnDef="billingInfoName">
+          <mat-header-cell *matHeaderCellDef>{{ 'billingInfo.billingInfoName' | transloco }}</mat-header-cell>
+          <mat-cell *matCellDef="let row">{{ row.billingInfoName }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <mat-header-cell *matHeaderCellDef>{{ 'billingInfo.name' | transloco }}</mat-header-cell>
+          <mat-cell *matCellDef="let row">{{ row.name }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="taxNumber">
+          <mat-header-cell *matHeaderCellDef>{{ 'billingInfo.taxNumber' | transloco }}</mat-header-cell>
+          <mat-cell *matCellDef="let row">{{ row.taxNumber }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="city">
+          <mat-header-cell *matHeaderCellDef>{{ 'billingInfo.city' | transloco }}</mat-header-cell>
+          <mat-cell *matCellDef="let row">{{ row.city }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="country">
+          <mat-header-cell *matHeaderCellDef>{{ 'billingInfo.country' | transloco }}</mat-header-cell>
+          <mat-cell *matCellDef="let row">{{ row.country }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <mat-header-cell *matHeaderCellDef></mat-header-cell>
+          <mat-cell *matCellDef="let row">
+            <button mat-icon-button (click)="openEditForm(row)" [title]="'common.edit' | transloco">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteBillingInfo(row)" [title]="'common.delete' | transloco">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="columns" />
+        <mat-row *matRowDef="let row; columns: columns;" />
+      </mat-table>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">{{ 'billingInfo.close' | transloco }}</button>
+</mat-dialog-actions>

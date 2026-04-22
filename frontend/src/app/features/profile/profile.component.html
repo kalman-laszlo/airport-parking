@@ -1,0 +1,26 @@
+<div class="screen-header">
+  <h2>{{ 'profile.title' | transloco }}</h2>
+</div>
+
+<div class="profile-info">
+  <div class="info-row">
+    <span class="info-label">{{ 'profile.email' | transloco }}</span>
+    <span>{{ auth.currentUser()?.email }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{{ 'profile.displayName' | transloco }}</span>
+    <span>{{ auth.currentUser()?.displayName || '—' }}</span>
+  </div>
+  <div class="info-row">
+    <span class="info-label">{{ 'profile.roles' | transloco }}</span>
+    <span>{{ auth.currentUser()?.roles?.join(', ') }}</span>
+  </div>
+</div>
+
+<div class="language-section">
+  <p class="language-label">{{ 'profile.language' | transloco }}</p>
+  <mat-button-toggle-group [value]="currentLang()" (change)="onLanguageChange($event.value)">
+    <mat-button-toggle value="hu">{{ 'profile.languageHu' | transloco }}</mat-button-toggle>
+    <mat-button-toggle value="en">{{ 'profile.languageEn' | transloco }}</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>

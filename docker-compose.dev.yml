@@ -1,0 +1,8 @@
+# Dev overrides — starts only PostgreSQL, exposes its port for local backend
+# Usage: docker compose -f docker-compose.dev.yml up -d
+#        cd backend && mvn spring-boot:run
+#        cd frontend && npm start
+services:
+  db:
+    ports:
+      - "5432:5432"

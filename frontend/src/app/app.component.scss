@@ -1,0 +1,45 @@
+.app-toolbar {
+  position: fixed;
+  top: 0;
+  z-index: 100;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.nav-email {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.auth-page {
+  margin-top: 64px;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sidenav-container {
+  height: calc(100vh - 64px);
+  margin-top: 64px;
+}
+
+.sidenav {
+  width: 220px;
+}
+
+.sidenav-content {
+  padding: 1.5rem;
+}
+
+::ng-deep .active-link {
+  background-color: var(--mat-sidenav-content-background-color, rgba(0,0,0,0.08));
+}

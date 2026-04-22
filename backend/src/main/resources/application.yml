@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: airport-parking
+  thymeleaf:
+    check-template-location: false   # custom email resolver, not /templates/
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:replace-me}
+            client-secret: ${GOOGLE_CLIENT_SECRET:replace-me}
+            scope: profile,email
+          facebook:
+            client-id: ${FACEBOOK_CLIENT_ID:replace-me}
+            client-secret: ${FACEBOOK_CLIENT_SECRET:replace-me}
+            scope: email,public_profile
+        provider:
+          facebook:
+            user-info-uri: https://graph.facebook.com/me?fields=id,name,email
+
+jwt:
+  secret: ${JWT_SECRET:ThisIsAVeryLongSecretKeyForAirportParkingApplicationThatIsAtLeast256Bits!}
+  access-token-expiration-ms: 900000        # 15 minutes
+  refresh-token-expiration-ms: 604800000    # 7 days
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+
+resend:
+  api-key: ${RESEND_API_KEY:re_test_placeholder}
+  from: ${RESEND_FROM_EMAIL:onboarding@resend.dev}
+
+springdoc:
+  api-docs:
+    enabled: true           # required for Swagger UI handler registration
+    path: /v3/api-docs      # endpoint exists but we override UI to use our static YAML
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /openapi.yaml      # Swagger UI loads our build-time merged YAML instead of /v3/api-docs
+    operations-sorter: alpha
+    disable-swagger-default-url: true
+
+server:
+  port: 8080

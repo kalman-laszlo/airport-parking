@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>{{ isEdit ? ('carParks.editTitle' | transloco) : ('carParks.newTitle' | transloco) }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-fields" id="carParkForm" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'common.name' | transloco }}</mat-label>
+      <input matInput formControlName="name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>{{ 'carParks.nameRequired' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'carParks.location' | transloco }}</mat-label>
+      <input matInput formControlName="location" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'common.phone' | transloco }}</mat-label>
+      <input matInput formControlName="phone" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'common.email' | transloco }}</mat-label>
+      <input matInput formControlName="email" type="email" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+  <button mat-raised-button color="primary" type="submit" form="carParkForm" [disabled]="form.invalid">
+    {{ isEdit ? ('common.save' | transloco) : ('common.create' | transloco) }}
+  </button>
+</mat-dialog-actions>

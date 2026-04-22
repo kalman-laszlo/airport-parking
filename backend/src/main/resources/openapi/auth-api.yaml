@@ -1,0 +1,142 @@
+paths:
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login with email and password
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        "401": { description: Invalid credentials }
+
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      operationId: refreshToken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshTokenRequest' }
+      responses:
+        "200":
+          description: New tokens issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        "400": { description: Refresh token not found or invalid }
+        "401": { description: Refresh token expired }
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout — revoke refresh tokens
+      operationId: logout
+      responses:
+        "200":
+          description: Logged out successfully
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current user info
+      operationId: me
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserInfo' }
+        "401": { description: Not authenticated }
+    patch:
+      tags: [Auth]
+      summary: Update current user profile
+      operationId: updateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+      responses:
+        "200":
+          description: Updated user info
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserInfo' }
+        "401": { description: Not authenticated }
+
+components:
+  schemas:
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: admin@airportparking
+        password:
+          type: string
+          example: admin
+
+    RefreshTokenRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        email:
+          type: string
+          example: admin@airportparking
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          example: admin@airportparking
+        displayName:
+          type: string
+          example: Admin
+        roles:
+          type: array
+          items:
+            type: string
+          example: [ROLE_ADMIN, ROLE_USER]
+        language:
+          type: string
+          example: hu
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [hu, en]

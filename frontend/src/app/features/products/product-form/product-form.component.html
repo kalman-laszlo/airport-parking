@@ -1,0 +1,96 @@
+<h2 mat-dialog-title>{{ isEdit ? ('products.editTitle' | transloco) : ('products.newTitle' | transloco) }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-fields" id="productForm" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'products.name_label' | transloco }}</mat-label>
+      <input matInput formControlName="name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>{{ 'products.nameRequired' | transloco }}</mat-error>
+      }
+      @if (form.controls.name.hasError('maxlength')) {
+        <mat-error>{{ 'products.nameTooLong' | transloco }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'products.description' | transloco }}</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'products.unit' | transloco }}</mat-label>
+      <mat-select formControlName="unit">
+        <mat-option [value]="null">—</mat-option>
+        @for (u of unitOptions; track u) {
+          <mat-option [value]="u">{{ 'enums.productUnit.' + u | transloco }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="date-row">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'products.availableFrom' | transloco }}</mat-label>
+        <input matInput [matDatepicker]="pickerFrom" formControlName="availableFrom" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerFrom" />
+        <mat-datepicker #pickerFrom />
+        @if (form.controls.availableFrom.hasError('required')) {
+          <mat-error>{{ 'common.required' | transloco }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'products.availableTo' | transloco }}</mat-label>
+        <input matInput [matDatepicker]="pickerTo" formControlName="availableTo" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerTo" />
+        <mat-datepicker #pickerTo />
+      </mat-form-field>
+    </div>
+
+    <mat-divider />
+    <p class="section-label">{{ 'products.pricing' | transloco }}</p>
+
+    <div formArrayName="unitPrices">
+      @for (tier of tiers.controls; track $index; let i = $index) {
+        <div [formGroupName]="i" class="tier-row">
+          <mat-form-field appearance="outline" class="tier-field">
+            <mat-label>{{ 'products.amount' | transloco }}</mat-label>
+            <input matInput type="number" formControlName="amount" />
+            @if (tier.get('amount')?.hasError('required')) {
+              <mat-error>{{ 'common.required' | transloco }}</mat-error>
+            }
+            @if (tier.get('amount')?.hasError('min')) {
+              <mat-error>{{ 'products.minAmount' | transloco }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="tier-field">
+            <mat-label>{{ 'products.price' | transloco }}</mat-label>
+            <input matInput type="number" formControlName="price" />
+            @if (tier.get('price')?.hasError('required')) {
+              <mat-error>{{ 'common.required' | transloco }}</mat-error>
+            }
+            @if (tier.get('price')?.hasError('min')) {
+              <mat-error>{{ 'products.minPrice' | transloco }}</mat-error>
+            }
+          </mat-form-field>
+
+          <button mat-icon-button color="warn" type="button" (click)="removeTier(i)" [disabled]="tiers.length === 1">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <button mat-stroked-button type="button" (click)="addTier()">
+      <mat-icon>add</mat-icon> {{ 'products.addTier' | transloco }}
+    </button>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+  <button mat-raised-button color="primary" type="submit" form="productForm" [disabled]="form.invalid">
+    {{ isEdit ? ('common.save' | transloco) : ('common.create' | transloco) }}
+  </button>
+</mat-dialog-actions>

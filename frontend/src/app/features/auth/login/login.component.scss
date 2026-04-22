@@ -1,0 +1,28 @@
+.login-card {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.full-width {
+  width: 100%;
+  display: block;
+}
+
+.error-msg {
+  color: #e53935;
+  font-size: 0.9rem;
+  margin-top: 0;
+}
+
+.oauth-actions {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+}
+
+.oauth-label {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.85rem;
+  text-align: center;
+  margin: 0 16px 4px;
+}

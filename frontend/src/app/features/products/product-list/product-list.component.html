@@ -1,0 +1,83 @@
+<div class="list-header">
+  <h2>{{ 'products.title' | transloco }}</h2>
+  <button mat-raised-button color="primary" (click)="openCreateDialog()">
+    <mat-icon>add</mat-icon> {{ 'products.new' | transloco }}
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="spinner-center">
+    <mat-spinner diameter="40" />
+  </div>
+} @else {
+  <mat-table [dataSource]="products()">
+    <ng-container matColumnDef="name">
+      <mat-header-cell *matHeaderCellDef>{{ 'common.name' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.name }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="unit">
+      <mat-header-cell *matHeaderCellDef>{{ 'products.unit' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.unit ? ('products.unitLabels.' + row.unit | transloco) : '' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="unitPrice">
+      <mat-header-cell *matHeaderCellDef>{{ 'products.unitPrice' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        @if (unitPrice(row) !== null) {
+          {{ unitPrice(row) | number }} HUF
+        }
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="tierCount">
+      <mat-header-cell *matHeaderCellDef>{{ 'products.tierCount' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        @if (row.unit) {
+          {{ row.unitPrices?.length }} {{ 'products.tiers' | transloco }}
+        }
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="availableFrom">
+      <mat-header-cell *matHeaderCellDef>{{ 'products.availableFrom' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.availableFrom | date:'shortDate' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="availableTo">
+      <mat-header-cell *matHeaderCellDef>{{ 'products.availableTo' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">{{ row.availableTo | date:'shortDate' }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <mat-header-cell *matHeaderCellDef>{{ 'products.status' | transloco }}</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <mat-chip [color]="isActive(row) ? 'primary' : undefined" highlighted>
+          {{ isActive(row) ? ('products.active' | transloco) : ('products.closed' | transloco) }}
+        </mat-chip>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef></mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <button mat-icon-button (click)="openEditDialog(row)" [matTooltip]="'common.edit' | transloco">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteProduct(row)" [matTooltip]="'common.delete' | transloco">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columns" />
+    <mat-row *matRowDef="let row; columns: columns;" />
+  </mat-table>
+
+  <mat-paginator
+    [length]="totalElements()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="onPage($event)" />
+}
